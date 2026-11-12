@@ -1,3 +1,10 @@
+# Japanese Bot
+
+A kana practice bot. It logs in to a kana-learning web site with Playwright and
+answers the practice drills for you, at a speed level and accuracy you choose.
+
+用 Playwright 登入假名練習網站，以你設定的等級與正確率自動完成練習題。
+
 ## 專案結構
 
 ```

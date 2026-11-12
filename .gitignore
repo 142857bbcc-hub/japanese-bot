@@ -3,3 +3,10 @@
 .DS_Store
 __pycache__/
 dist/
+
+# OS files
+Thumbs.db
+
+# editors and assistants
+.idea/
+.claude/
