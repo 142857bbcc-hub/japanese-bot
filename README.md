@@ -8,16 +8,27 @@ answers the practice drills for you, at a speed level and accuracy you choose.
 ## 專案結構
 
 ```
-main.py                 程式進入點
+main.py                     程式進入點（預設開 GUI，加 --cli 用終端機）
 kana_bot/
-  app.py                主流程（登入 → 練習 → 詢問是否再練一次）
-  browser.py            瀏覽器操作（登入、開始練習）
-  session.py            自動作答邏輯
-  settings.py           終端機設定輸入
-  config.py             網址、等級延遲等常數
-  kana_map.py           假名對照表
-build_kana_bot.sh       mac 編譯成執行檔（輸出到 dist/kana_bot）
-build_kana_bot.bat      windows 編譯成執行檔（輸出到 dist\kana_bot.exe）
+  app.py                    參數解析，決定開 GUI 或 CLI
+  cli.py                    終端機流程（依模式的選項逐一詢問）
+  browser.py                網站操作（登入、開始練習、確認視窗）
+  config.py                 網址、等級延遲等常數
+  kana_map.py               假名對照表
+  core/
+    options.py              選項 / 統計欄位的宣告（slider、choice、toggle）
+    events.py               事件（log、狀態、統計）傳給 GUI 或終端機
+    session.py              Playwright 瀏覽器與登入
+    controller.py           在背景執行緒跑 session，接 GUI 的指令
+  modes/
+    __init__.py             模式註冊表（新模式在這裡 import）
+    base.py                 Mode 基底類別與 RunContext
+    auto_practice.py        自動練習模式
+  ui/
+    server.py               本機控制台（http://127.0.0.1:8765，只聽本機）
+    web/                    控制台介面 index.html / app.css / app.js
+build_kana_bot.sh           mac 編譯成執行檔（輸出到 dist/kana_bot）
+build_kana_bot.bat          windows 編譯成執行檔（輸出到 dist\kana_bot.exe）
 requirements.txt
 ```
 
@@ -32,9 +43,57 @@ requirements.txt
 ## 使用
 
 在專案資料夾輸入 python main.py (mac 用 python3 main.py)\
-在 terminal 輸入等級、正確率\
-在瀏覽器登入後，選擇各項設定按開始練習他就自動開始了\
-每次練習固定 10 分鐘，時間到之後回到 terminal 會詢問是否要再練一次，輸入 y 會重新詢問設定並開始新的練習，輸入 n 結束
+會自動在瀏覽器打開控制台（沒打開的話，自己開 terminal 印出的網址）\
+在控制台選模式、拉速度與正確率，按 Start\
+在跳出的 Chromium 視窗登入 Google，選擇各項設定按開始練習他就自動開始了\
+控制台會即時顯示答題數、正確率、剩餘時間與紀錄；隨時可以按 Stop，練完可以直接再按 Start 再練一次\
+按右上角 Quit（或在 terminal 按 Ctrl+C）結束
+
+其他參數：
+- `python main.py --cli` 用舊的終端機問答方式
+- `python main.py --port 9000` 換控制台的 port
+- `python main.py --no-open` 不要自動開控制台
+
+## 新增模式 (Adding a mode)
+
+GUI 和 CLI 都是根據模式宣告的選項自動產生表單，新模式不用改介面：
+
+1. 在 `kana_bot/modes/` 新增檔案，例如 `my_mode.py`：
+
+```python
+from kana_bot.core.options import SliderOption, ToggleOption, Stat
+from kana_bot.modes import register_mode
+from kana_bot.modes.base import Mode, RunContext
+
+
+@register_mode
+class MyMode(Mode):
+    id = "my_mode"
+    name = "My Mode"
+    glyph = "ね"                       # 側欄上顯示的字
+    tagline = "One-line summary"
+    description = "Longer explanation shown on the main card."
+    options = [
+        SliderOption("rounds", "Rounds", default=3, min=1, max=10),
+        ToggleOption("verbose", "Verbose log", default=False),
+    ]
+    stats = [Stat("done", "Done", accent=True)]
+    steps = ["Work"]                   # 顯示在「Sign in」之後的步驟
+
+    def run(self, ctx: RunContext):
+        ctx.status("running", "Working…")
+        rounds, done = ctx.options["rounds"], 0
+        while done < rounds and ctx.sleep(1000):  # 按 Stop 或關掉瀏覽器會回傳 False
+            done += 1
+            ctx.stats({"done": done}, progress=done / rounds)
+            ctx.log(f"Round {done} done")
+        return {"done": done}          # 結束時顯示的摘要
+```
+
+2. 在 `kana_bot/modes/__init__.py` 最下面加上 `from kana_bot.modes import my_mode`
+
+`ctx.page` 是已登入的 Playwright page，`kana_bot/browser.py` 有現成的網站操作可以用。\
+要新的選項種類，在 `core/options.py` 加一個 Option 類別，並在 `ui/web/app.js` 的 `OPTION_RENDERERS` 加對應的畫法。
 
 ## 編譯 (mac)
 

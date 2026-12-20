@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kana Bot</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23ff5a47'/><text x='32' y='45' font-size='38' text-anchor='middle' fill='white' font-family='serif'>か</text></svg>">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="wave" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">か</div>
+      <div>
+        <div class="brand-name">Kana Bot</div>
+        <div class="brand-sub">practice autopilot <span id="version"></span></div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="status-pill" id="status-pill" data-state="offline" role="status" aria-live="polite">
+        <span class="dot"></span>
+        <span class="status-label" id="status-label">Connecting…</span>
+        <span class="status-detail" id="status-detail"></span>
+      </div>
+      <button class="btn btn-ghost" id="quit-btn" title="Close the browser and stop Kana Bot">Quit</button>
+    </div>
+  </header>
+
+  <div class="banner" id="conn-banner" hidden>Lost connection to Kana Bot — retrying…</div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="section-title">Modes</div>
+      <nav class="mode-list" id="mode-list" aria-label="Modes"></nav>
+      <div class="mode-card mode-card-add">
+        <div class="mode-glyph">＋</div>
+        <div class="mode-text">
+          <div class="mode-name">Your mode here</div>
+          <div class="mode-tagline">Add a file to <code>kana_bot/modes/</code> and it appears in this list.</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="card control" aria-labelledby="mode-title">
+        <div class="control-head">
+          <div class="hero-glyph" id="mode-glyph" aria-hidden="true"></div>
+          <div>
+            <div class="eyebrow">Mode</div>
+            <h1 id="mode-title"></h1>
+            <p class="lede" id="mode-tagline"></p>
+          </div>
+        </div>
+        <p class="description" id="mode-description"></p>
+
+        <ol class="stepper" id="stepper"></ol>
+
+        <form class="options" id="options" autocomplete="off"></form>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="primary-btn" type="button">
+            <span class="btn-icon" id="primary-icon">▶</span>
+            <span id="primary-label">Start</span>
+          </button>
+          <button class="btn btn-secondary" id="connect-btn" type="button">Sign in only</button>
+        </div>
+        <p class="hint" id="action-hint"></p>
+      </section>
+
+      <section class="live">
+        <div class="card live-card">
+          <div class="card-head">
+            <h2>Live session</h2>
+            <span class="chip" id="live-chip">idle</span>
+          </div>
+          <div class="live-body">
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="var(--accent)"/>
+                    <stop offset="100%" stop-color="var(--accent-2)"/>
+                  </linearGradient>
+                </defs>
+                <circle class="ring-track" cx="60" cy="60" r="52"/>
+                <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="52"/>
+              </svg>
+              <div class="ring-center">
+                <div class="ring-value" id="ring-value">—</div>
+                <div class="ring-label" id="ring-label">progress</div>
+              </div>
+            </div>
+            <div class="stats" id="stats"></div>
+          </div>
+        </div>
+
+        <div class="card log-card">
+          <div class="card-head">
+            <h2>Activity</h2>
+            <button class="btn btn-link" id="clear-log" type="button">Clear</button>
+          </div>
+          <ul class="log" id="log" aria-live="polite"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <div class="overlay" id="closed-overlay" hidden>
+    <div class="overlay-card">
+      <div class="brand-mark big" aria-hidden="true">か</div>
+      <h2>Kana Bot has closed</h2>
+      <p>You can close this tab. Run <code>python main.py</code> to start again.</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

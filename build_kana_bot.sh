@@ -62,6 +62,7 @@ python -m PyInstaller \
     --onefile \
     --name "$APP_NAME" \
     --collect-all playwright \
+    --add-data "$SCRIPT_DIR/kana_bot/ui/web:kana_bot/ui/web" \
     --paths "$SCRIPT_DIR" \
     --runtime-hook "$BUILD_DIR/rthook_playwright.py" \
     --distpath "$BUILD_DIR/dist" \
