@@ -55,6 +55,8 @@ echo ==^> Building executable with PyInstaller...
     --noconfirm ^
     --clean ^
     --onefile ^
+    --windowed ^
+    --icon "%SCRIPT_DIR%\assets\kana_bot.ico" ^
     --name "%APP_NAME%" ^
     --collect-all playwright ^
     --add-data "%SCRIPT_DIR%\kana_bot\ui\web;kana_bot\ui\web" ^
